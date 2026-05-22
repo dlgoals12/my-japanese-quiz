@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고급 일본어 마스터 퀴즈</title>
+    <style>
+        body { font-family: 'Pretendard', sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #f4f7f6; }
+        .container { width: 100%; max-width: 600px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .word { font-size: 3rem; font-weight: bold; text-align: center; margin: 10px 0; color: #2c3e50; }
+        .reading { font-size: 1.5rem; color: #7f8c8d; text-align: center; margin-bottom: 20px; display: none; } /* 기본 숨김 */
+        button { display: block; width: 100%; margin: 10px 0; padding: 15px; font-size: 1rem; cursor: pointer; border: 1px solid #ddd; border-radius: 8px; background: white; transition: 0.2s; }
+        button:hover { background: #eef; border-color: #3498db; }
+        #explanation { margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; display: none; line-height: 1.6; }
+        #next-btn { display:none; background:#2c3e50; color:white; font-weight: bold; width: 100%; padding: 15px; border-radius: 8px; border: none; cursor: pointer;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center;">고급 일본어 퀴즈</h1>
+    <div id="word" class="word"></div>
+    <div id="reading" class="reading"></div>
+    <div id="options"></div>
+    <div id="explanation"></div>
+    <button id="next-btn">다음 문제</button>
+</div>
+
+<script>
+   const quizData = [
+    { word: "姑息", reading: "こそく", correct: "임시방편", wrong: ["비겁함", "교활함", "아첨함"], explanation: "본래 '일단 숨을 돌림'이라는 뜻." },
+    { word: "割愛", reading: "かつあい", correct: "아깝지만 버림", wrong: ["사랑을 나눔", "날카롭게 비판함", "물건을 쪼갬"], explanation: "아깝지만 생략하거나 버린다는 뜻." },
+    { word: "煮詰まる", reading: "につまる", correct: "결론에 도달함", wrong: ["회의가 진행되지 않음", "음식이 탐", "화가 머리끝까지 남"], explanation: "충분한 논의로 결론에 가까워짐." },
+    { word: "役不足", reading: "やくぶそく", correct: "직책이 가벼움", wrong: ["능력 부족", "사람이 부족함", "역할을 다하지 못함"], explanation: "실력에 비해 직책이 너무 낮음." },
+    { word: "憮然", reading: "ぶぜん", correct: "실망하거나 놀라 멍한 모습", wrong: ["기뻐하는 모습", "화가 난 모습", "무관심한 모습"], explanation: "실망하여 어찌할 바를 모름." },
+    { word: "喧伝", reading: "けんでん", correct: "떠들썩하게 선전함", wrong: ["조용히 알림", "싸움을 멈춤", "글로 적음"], explanation: "널리 알려지도록 떠듦." },
+    { word: "忖度", reading: "そんたく", correct: "상대의 마음을 헤아림", wrong: ["무시함", "비판함", "강요함"], explanation: "상대의 의중을 미루어 짐작함." },
+    { word: "杜撰", reading: "ずさん", correct: "엉성하고 조잡함", wrong: ["매우 정교함", "예술적임", "매우 빠름"], explanation: "일처리가 허술함." },
+    { word: "払拭", reading: "ふっしょく", correct: "말끔히 씻어냄", wrong: ["붓으로 그림", "더럽힘", "기억을 지움"], explanation: "나쁜 생각을 씻어냄." },
+    { word: "拮抗", reading: "きっこう", correct: "세력이 비슷하게 맞섬", wrong: ["서로 도움", "일방적으로 이김", "연결됨"], explanation: "양쪽의 힘이 비슷함." },
+    { word: "牽制", reading: "けんせい", correct: "상대 행동을 제한함", wrong: ["끌어당김", "멀리함", "공격함"], explanation: "상대 행동을 감시하고 제한함." },
+    { word: "蹂躙", reading: "じゅうりん", correct: "남의 권리를 짓밟음", wrong: ["도와줌", "존중함", "따라함"], explanation: "무력으로 영역을 침해함." },
+    { word: "耽溺", reading: "たんでき", correct: "어떤 일에 빠져 헤어나지 못함", wrong: ["게으름", "어려움을 극복함", "물에 빠짐"], explanation: "깊이 몰두하여 정신을 못 차림." },
+    { word: "膾炙", reading: "かいしゃ", correct: "많은 사람에게 널리 알려짐", wrong: ["요리를 만듦", "음식을 태움", "술을 마심"], explanation: "사람들의 입에 오르내림." },
+    { word: "罷免", reading: "ひめん", correct: "직책에서 강제로 물러나게 함", wrong: ["승진시킴", "휴가를 줌", "칭찬함"], explanation: "직위에서 해임함." },
+    { word: "謬論", reading: "びゅうろん", correct: "그릇된 논리", wrong: ["날카로운 비판", "창의적 생각", "긴 글"], explanation: "이치에 맞지 않는 잘못된 주장." },
+    { word: "敷居が高い", reading: "しきいがたかい", correct: "상대에게 미안해서 가기 어려움", wrong: ["집이 높음", "권위가 대단함", "가기 편함"], explanation: "폐를 끼쳐 가기 껄끄러움." },
+    { word: "気が置けない", reading: "きがおけない", correct: "서로 터놓고 지낼 수 있는", wrong: ["신경이 쓰이는", "불편한", "어색한"], explanation: "거리낌이 없어 마음을 놓음." },
+    { word: "潮時", reading: "しおどき", correct: "기회나 적절한 때", wrong: ["바닷물이 나가는 때", "공부 시간", "약속 장소"], explanation: "어떤 일을 하기에 적절한 시기." },
+    { word: "確信犯", reading: "かくしんはん", correct: "신념에 따라 범죄를 저지름", wrong: ["확실한 범죄자", "반성하는 범죄자", "우발적 범죄"], explanation: "옳다고 믿고 저지르는 범죄." },
+    { word: "是是非非", reading: "ぜぜひひ", correct: "옳고 그름을 엄격히 가림", wrong: ["좋은 것만 따름", "모든 것을 인정함", "중립을 지킴"], explanation: "옳고 그름을 명확히 함." },
+    { word: "汚名返上", reading: "おめいへんじょう", correct: "누명을 벗음", wrong: ["더러운 이름을 더함", "이름을 바꿈", "명성을 떨침"], explanation: "오명을 씻고 회복함." },
+    { word: "他山の石", reading: "たざんのいし", correct: "타인의 실수를 교훈으로 삼음", wrong: ["남의 보물", "쓸모없는 돌", "자신의 실수"], explanation: "남의 실수를 교훈으로 삼음." },
+    { word: "爆笑", reading: "ばくしょう", correct: "크게 웃음을 터뜨림", wrong: ["비웃음", "슬퍼서 움", "어이없어함"], explanation: "많은 사람이 한꺼번에 크게 웃음." },
+    { word: "齟齬", reading: "そご", correct: "의견이 맞지 않음", wrong: ["서로 합의함", "매우 친함", "물건이 깨짐"], explanation: "서로 어긋나거나 맞지 않음." },
+    { word: "瑕疵", reading: "かし", correct: "결함이나 흠", wrong: ["가치", "성공", "미완성품"], explanation: "물건이나 행동의 흠집." },
+    { word: "蓋然性", reading: "がいぜんせい", correct: "어떤 일이 일어날 가능성", wrong: ["확실성", "불가능", "우연"], explanation: "사건이 일어날 확률." },
+    { word: "忌憚のない", reading: "きたんのない", correct: "거리낌 없는", wrong: ["화가 난", "말수가 적은", "조심스러운"], explanation: "솔직하게 말하는 것." },
+    { word: "善処", reading: "ぜんしょ", correct: "잘 처리함", wrong: ["무시함", "지연시킴", "포기함"], explanation: "적절하게 처리함." },
+    { word: "仰せつかる", reading: "おおせつかる", correct: "윗사람에게 명령을 받다", wrong: ["명령을 내리다", "부탁을 하다", "무시하다"], explanation: "임무를 맡게 되다." },
+    { word: "眉唾物", reading: "まゆつばもの", correct: "믿을 수 없는 것", wrong: ["진귀한 보물", "비싼 물건", "맛있는 음식"], explanation: "속임수일 가능성이 높음." },
+    { word: "揚げ足を取る", reading: "あげあしをとる", correct: "말실수를 잡아 비꼬다", wrong: ["다리를 들다", "도움을 주다", "배려하다"], explanation: "말꼬리를 잡아 트집 잡음." },
+    { word: "羹に懲りて膾を吹く", reading: "あつものにこりてなますをふく", correct: "한번 실패해 더 신중해짐", wrong: ["음식을 식히다", "뜨거운 것을 먹다", "실패를 잊다"], explanation: "경험으로 신중해짐." },
+    { word: "糠に釘", reading: "ぬかにくぎ", correct: "전혀 효과가 없음", wrong: ["튼튼함", "일을 잘함", "단단히 고정함"], explanation: "아무리 해도 효과 없음." },
+    { word: "虎の威を借る狐", reading: "とらのいをかるきつね", correct: "남의 권세를 믿고 으스댐", wrong: ["용감한 동물", "현명한 사람", "남을 도움"], explanation: "힘 있는 사람을 배경 삼음." },
+    { word: "闊達", reading: "かったつ", correct: "마음이 넓고 활달함", wrong: ["소심함", "화가 많음", "바쁨"], explanation: "성격이 시원시원함." },
+    { word: "謹厳", reading: "きんげん", correct: "삼가고 엄격함", wrong: ["장난스러움", "느슨함", "가벼움"], explanation: "태도가 매우 진지함." },
+    { word: "卑近", reading: "ひきん", correct: "가까워서 이해하기 쉬움", wrong: ["어려움", "아주 낮음", "멀리 있음"], explanation: "이해하기가 평이함." },
+    { word: "鬱屈", reading: "うっくつ", correct: "마음이 답답하고 펴지지 않음", wrong: ["시원함", "화려함", "활기참"], explanation: "감정이 쌓여 답답함." },
+    { word: "閑静", reading: "かんせい", correct: "조용하고 한적함", wrong: ["시끄러움", "사람이 많음", "복잡함"], explanation: "조용하고 평화로움." },
+    { word: "執拗", reading: "しつよう", correct: "고집이 세고 끈질김", wrong: ["쉽게 포기함", "너그러움", "신중함"], explanation: "끈질기게 매달림." },
+    { word: "疎遠", reading: "そえん", correct: "사이가 멀어짐", wrong: ["친함", "자주 만남", "멀리 있음"], explanation: "관계가 소홀해짐." },
+    { word: "閑散", reading: "かんさん", correct: "한가하고 조용함", wrong: ["바쁨", "떠들썩함", "혼잡함"], explanation: "사람이 없고 조용함." },
+    { word: "曖昧", reading: "あいまい", correct: "태도가 확실하지 않음", wrong: ["명확함", "자신감", "정직함"], explanation: "경계가 불분명함." },
+    { word: "巧妙", correct: "솜씨가 매우 좋음", wrong: ["서툼", "단순함", "느림"], explanation: "기교가 뛰어남." },
+    { word: "正鵠を射る", reading: "せいこくをいる", correct: "핵심을 찌르다", wrong: ["화살을 놓침", "거짓말을 하다", "방향을 잃음"], explanation: "핵심을 정확히 파악함." },
+    { word: "看過", reading: "かんか", correct: "보고도 그냥 지나침", wrong: ["주의함", "검토함", "즉시 해결함"], explanation: "모르는 척 넘어감." },
+    { word: "不朽", reading: "ふきゅう", correct: "썩지 않고 영원함", wrong: ["곧 사라짐", "약함", "불길함"], explanation: "시간이 지나도 변하지 않음." },
+    { word: "肝に銘じる", reading: "きもにめいじる", correct: "깊이 새겨 잊지 않다", wrong: ["간을 떼다", "화가 나다", "무시하다"], explanation: "마음속 깊이 간직하다." },
+    { word: "手塩にかける", reading: "てしおにかける", correct: "정성을 다해 키우다", wrong: ["소금을 치다", "손을 놓다", "방치하다"], explanation: "직접 애써서 키우다." },
+    { word: "白眉", reading: "はくび", correct: "가장 뛰어난 것", wrong: ["흰 눈썹", "흔한 것", "나쁜 것"], explanation: "여럿 중 가장 우수함." },
+    { word: "一角を成す", reading: "いっかくをなす", correct: "일정한 지위를 차지하다", wrong: ["모퉁이를 만듦", "조각을 냄", "무너뜨림"], explanation: "한 자리를 차지함." },
+    { word: "折り合いをつける", reading: "おりあいをつける", correct: "타협하여 합의를 보다", wrong: ["종이를 접다", "싸움을 시작함", "무시하다"], explanation: "원만하게 해결함." },
+    { word: "食い違う", reading: "くいちがう", correct: "의견이 맞지 않다", wrong: ["잘 맞다", "같이 먹다", "화해하다"], explanation: "서로 어긋남." },
+    { word: "太刀打ち", reading: "たちうち", correct: "대등하게 맞서다", wrong: ["칼을 던짐", "도망치다", "항복하다"], explanation: "상대와 겨루어 맞섬." },
+    { word: "二の足を踏む", reading: "にのあしをふむ", correct: "망설이다", wrong: ["발을 밟음", "도망치다", "달려가다"], explanation: "주저하고 망설임." },
+    { word: "羽振りがいい", reading: "はぶりがいい", correct: "세력이 좋고 풍족하다", wrong: ["날개가 좋음", "가난함", "새를 잡음"], explanation: "세력이 당당함." },
+    { word: "火花を散らす", reading: "ひばなをちらす", correct: "치열하게 싸우다", wrong: ["불을 끄다", "꽃을 뿌림", "평화로움"], explanation: "경쟁이 매우 치열함." },
+    { word: "間髪を入れず", reading: "かんぱつをいれず", correct: "틈을 두지 않고 곧바로", wrong: ["머리카락을 넣음", "느리게", "잠시 쉬다"], explanation: "즉시." },
+    { word: "肝が据わる", reading: "きもがすわる", correct: "담력이 크다", wrong: ["간이 앉음", "겁이 많음", "간이 아픔"], explanation: "배짱이 큼." },
+    { word: "目先を変える", reading: "めさきをかえる", correct: "방식을 바꾸어 새롭게 하다", wrong: ["눈을 다치게 함", "앞을 가림", "관심을 끔"], explanation: "변화를 줌." },
+    { word: "水に流す", reading: "みずにながす", correct: "지나간 일을 없던 것으로 하다", wrong: ["물을 버림", "물을 부음", "계속 싸움"], explanation: "앙금을 씻음." },
+    { word: "鼻にかける", reading: "はなにかける", correct: "자랑하며 으스대다", wrong: ["코에 걸다", "비웃다", "무시하다"], explanation: "뽐내다." },
+    { word: "虫が好かない", reading: "むしがすかない", correct: "왠지 마음에 들지 않다", wrong: ["벌레를 좋아함", "배가 고픔", "친하다"], explanation: "이유 없이 싫음." },
+    { word: "耳を疑う", reading: "みみをうたがう", correct: "믿을 수 없는 일을 듣다", wrong: ["귀가 안 들림", "귀를 씻음", "귀를 만짐"], explanation: "믿기 어려운 일을 들음." },
+    { word: "腹を探る", reading: "はらをさぐる", correct: "상대의 속마음을 살피다", wrong: ["배를 문지름", "수술하다", "식사함"], explanation: "진의를 알아봄." },
+    { word: "腰を据える", reading: "こしをすえる", correct: "한곳에 진득하게 앉다", wrong: ["허리를 폄", "허리를 다침", "도망치다"], explanation: "정착하다." },
+    { word: "歯が立たない", reading: "はがたたない", correct: "상대하기 너무 어렵다", wrong: ["이가 아픔", "음식을 먹음", "쉽게 이김"], explanation: "대적할 수 없음." },
+    { word: "大目に見る", reading: "おおめにみる", correct: "관대하게 넘어가다", wrong: ["크게 보다", "자세히 보다", "엄격히 처벌함"], explanation: "너그럽게 보아 넘김." },
+    { word: "肩を並べる", reading: "かたをならべる", correct: "대등한 위치에 서다", wrong: ["어깨를 맞댐", "어깨를 다침", "어깨를 침"], explanation: "대등한 수준이 됨." },
+    { word: "鼻を明かす", reading: "はなをあかす", correct: "상대방의 예상을 뒤엎고 이기다", wrong: ["코를 밝힘", "코를 씻음", "무시함"], explanation: "상대를 놀라게 함." },
+    { word: "足が出る", reading: "あしがでる", correct: "예산이 초과되다", wrong: ["발이 나감", "신발을 벗음", "다침"], explanation: "지출이 많아짐." },
+    { word: "うだつが上がらない", reading: "うだつがあがらない", correct: "출세하지 못하다", wrong: ["집을 짓지 못함", "계단을 오름", "성공함"], explanation: "지위에 오르지 못함." },
+    { word: "高を括る", reading: "たかをくくる", correct: "만만하게 보다", wrong: ["높이 매달다", "가격을 정함", "긴장함"], explanation: "대수롭지 않게 여김." },
+    { word: "念を押す", reading: "ねんをおす", correct: "확실히 당부하다", wrong: ["생각을 밈", "기억하다", "무시하다"], explanation: "다시 한번 일러둠." },
+    { word: "火に油を注ぐ", reading: "ひにあぶらをそそぐ", correct: "화난 것을 더 부추기다", wrong: ["요리를 함", "불을 끔", "진정시킴"], explanation: "상황을 악화시킴." },
+    { word: "お茶を濁す", reading: "おちゃをにごす", correct: "대충 얼버무리다", wrong: ["차를 마심", "차를 쏟음", "정직하게 말함"], explanation: "상황을 모면함." },
+    { word: "合点が行く", reading: "がてんがいく", correct: "납득이 가다", wrong: ["약속을 잡음", "모임에 감", "이해가 안 됨"], explanation: "이해하고 납득함." },
+    { word: "目がない", reading: "めがない", correct: "매우 좋아하다", wrong: ["눈이 없음", "앞이 안 보임", "싫어함"], explanation: "사족을 못 씀." },
+    { word: "虫が知らせる", reading: "むしがしらせる", correct: "불길한 예감이 들다", wrong: ["벌레가 알려줌", "기분이 좋음", "꿈을 꿈"], explanation: "불길한 예감." },
+    { word: "猫を被る", reading: "ねこをかぶる", correct: "본성을 숨기고 순한 척하다", wrong: ["고양이를 씀", "고양이를 기름", "솔직함"], explanation: "얌전한 척함." },
+    { word: "身が入る", reading: "みがはいる", correct: "열심히 하게 되다", wrong: ["몸이 들어감", "쉬게 됨", "포기함"], explanation: "열중하여 함." },
+    { word: "鼻を折る", reading: "はなをおる", correct: "잘난 척하는 태도를 꺾다", wrong: ["코를 다침", "코를 고침", "칭찬함"], explanation: "기를 죽임." },
+    { word: "足がつく", reading: "あしがつく", correct: "범죄가 발각되다", wrong: ["발이 붙음", "걷기 시작함", "다리가 길어짐"], explanation: "단서가 잡힘." },
+    { word: "肩透かしを食う", reading: "かたすかしをくう", correct: "상대의 힘을 빠지게 하다", wrong: ["어깨를 맞음", "어깨를 침", "칭찬받음"], explanation: "헛수고하게 함." },
+    { word: "油を売る", reading: "あぶらをうる", correct: "놀면서 시간을 낭비하다", wrong: ["기름을 팜", "요리를 함", "바쁘게 일함"], explanation: "게으름 피움." },
+    { word: "鬼の居ぬ間に", reading: "おにのいぬまに", correct: "무서운 사람이 없을 때 마음껏", wrong: ["귀신이 있을 때", "사람이 많을 때", "조용할 때"], explanation: "눈치 보던 사람이 없을 때." },
+    { word: "泥を塗る", reading: "どろをぬる", correct: "명예를 더럽히다", wrong: ["진흙을 바름", "청소함", "빛나게 함"], explanation: "명예를 실추시킴." },
+    { word: "目も当てられない", reading: "めもあてられない", correct: "차마 볼 수 없을 정도로 비참하다", wrong: ["눈을 댐", "아름다움", "똑바로 보다"], explanation: "비참하여 볼 수 없음." },
+    { word: "血眼になる", reading: "ちまなこになる", correct: "필사적으로 매달리다", wrong: ["피눈물이 남", "잠을 잠", "무관심함"], explanation: "필사적으로 굴다." },
+    { word: "顔から火が出る", reading: "かおからひがでる", correct: "창피해서 얼굴이 화끈거리다", wrong: ["얼굴이 탐", "매우 덥다", "자랑스러움"], explanation: "부끄러운 상황." },
+    { word: "首を長くする", reading: "くびをながくする", correct: "손꼽아 기다리다", wrong: ["목이 길어짐", "목이 아픔", "무관심함"], explanation: "간절히 기다림." },
+    { word: "匙を投げる", reading: "さじをなげる", correct: "도저히 가망이 없어 포기하다", wrong: ["숟가락을 던짐", "식사를 시작함", "성공함"], explanation: "해결을 포기함." },
+    { word: "喉から手が出る", reading: "のどからてがでる", correct: "갖고 싶어 안달이 나다", wrong: ["목이 마름", "손이 아픔", "무관심함"], explanation: "매우 탐남." },
+    { word: "耳にタコができる", reading: "みみにたこができる", correct: "지겹게 들었다", wrong: ["귀에 문어가 생김", "귀가 아픔", "새로운 이야기"], explanation: "지겨울 정도로 들음." },
+    { word: "指をくわえる", reading: "ゆびをくわえる", correct: "부러워하며 바라만 보다", wrong: ["손가락을 묾", "손가락을 셈", "직접 참여함"], explanation: "부러워하기만 함." },
+    { word: "腰が引ける", reading: "こしがひける", correct: "겁을 먹고 주저하다", wrong: ["허리를 당김", "당당함", "자신만만함"], explanation: "뒤로 물러서다." },
+    { word: "目くじらを立てる", reading: "めくじらをたてる", correct: "사소한 것을 들춰내 비난하다", wrong: ["눈을 크게 뜸", "눈을 다침", "관대함"], explanation: "사소한 것을 비난함." },
+    { word: "板に付く", reading: "いたにつく", correct: "어울리고 익숙하다", wrong: ["판자에 붙음", "어색함", "처음 해봄"], explanation: "역할이 잘 어울림." }
+];
+
+    let currentIdx = 0;
+    let correctAnswer = "";
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    shuffle(quizData);
+
+    function speak(text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ja-JP';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function loadQuiz() {
+        const q = quizData[currentIdx];
+        document.getElementById('word').innerText = q.word;
+        document.getElementById('reading').innerText = `[${q.reading}]`;
+        document.getElementById('reading').style.display = 'none'; // 요미가나 숨김
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const allOptions = shuffle([...q.wrong, q.correct]);
+        correctAnswer = q.correct;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        allOptions.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected) {
+        const q = quizData[currentIdx];
+        const readingDiv = document.getElementById('reading');
+        const expDiv = document.getElementById('explanation');
+        
+        // 정답을 선택하면 요미가나와 해설을 노출
+        readingDiv.style.display = 'block'; 
+        expDiv.style.display = 'block';
+        
+        speak(q.word);
+
+        if(selected === correctAnswer) {
+            expDiv.innerHTML = `<strong>정답!</strong> ${q.explanation}`;
+        } else {
+            expDiv.innerHTML = `<strong>오답입니다.</strong> 정답은 '${correctAnswer}'입니다.<br>${q.explanation}`;
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    document.getElementById('next-btn').onclick = () => {
+        currentIdx = (currentIdx + 1) % quizData.length;
+        loadQuiz();
+    };
+
+    loadQuiz();
+</script>
+</body>
+</html>
